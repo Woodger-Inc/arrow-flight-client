@@ -172,7 +172,7 @@ npm run cli -- generate proto
 npm run build
 ```
 
-The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`. It applies the project's integer, timestamp, and map fixes to the generated codecs.
+The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`. It patches the generated codecs to validate ProtoJSON integers and preserve special map keys.
 
 Tests run against compiled JavaScript, so run `npm run build` before `npm test` after changing TypeScript sources. Package publication invokes the build through `prepack`.
 
@@ -186,7 +186,7 @@ npm run build
 PYTHON="$PYARROW_VENV/bin/python" npm run cli -- test pyarrow
 ```
 
-The Flight protocol source is [`contracts/Flight.proto`](./contracts/Flight.proto). [`src/generated/Flight.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.19/src/generated/Flight.ts) is generated code and must not be edited manually. Release history is maintained in the [changelog](./CHANGELOG.md).
+The Flight protocol source is [`contracts/Flight.proto`](./contracts/Flight.proto). [`src/generated/Flight.ts`](https://github.com/Woodger-Inc/arrow-flight-client/blob/0.0.20/src/generated/Flight.ts) is generated code and must not be edited manually. Release history is maintained in the [changelog](./CHANGELOG.md).
 
 ## Disclaimer
 

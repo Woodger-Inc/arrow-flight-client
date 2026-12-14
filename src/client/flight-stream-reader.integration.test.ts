@@ -2,12 +2,23 @@ import { describe, test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { Message, tableFromArrays } from 'apache-arrow';
 import { createFlightStreamReader } from './flight-stream-reader';
-import { encodeFlightData } from './ipc';
+import { encodeFlightData, FlightProtocolError } from './ipc';
 import { encodeDescriptor } from './protocol';
 import { pathDescriptor } from './types';
 import type { FlightData } from '../generated/Flight';
 
 describe('Flight stream reader integration', () => {
+  test('rejects a second schema before exposing incompatible batches', async () => {
+    const descriptor = encodeDescriptor(pathDescriptor('example'));
+    const source = async function* () {
+      yield* encodeFlightData(descriptor, tableFromArrays({ id: [1] }));
+      yield* encodeFlightData(descriptor, tableFromArrays({ id: new Int32Array([2]) }));
+    };
+    const reader = await createFlightStreamReader(source(), () => undefined);
+
+    await assert.rejects(reader.readAll(), FlightProtocolError);
+  });
+
   test('keeps batch and metadata-only messages in stream order', async () => {
     const table = tableFromArrays({ id: [1, 2] });
     const messages: FlightData[] = [];

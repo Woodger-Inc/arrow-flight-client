@@ -38,7 +38,12 @@ export async function generateProto(
       readFile(join(output, timestampPath), 'utf8')
     ]);
     const flight = fixFlight(flightSource);
-    const timestamp = fixJsonIntegers(timestampSource, /globalThis\.Number\(object\.(seconds)\)/g, 1);
+    const timestamp = replaceGenerated(
+      fixJsonIntegers(timestampSource, '../../../proto-json', /globalThis\.Number\(object\.(seconds)\)/g, 1),
+      /globalThis\.Number\(object\.nanos\)/g,
+      'parseJsonInteger(object.nanos, "nanos")',
+      1
+    );
     const generated = join(projectRoot, 'src', 'generated');
 
     await mkdir(join(generated, 'google', 'protobuf'), { recursive: true });
@@ -56,21 +61,18 @@ export async function generateProto(
 function fixFlight(source: string): string {
   const withSafeIntegers = fixJsonIntegers(
     source,
-    /globalThis\.Number\(object\.(protocolVersion|protocol_version|totalRecords|total_records|totalBytes|total_bytes|int64Value|int64_value)\)/g,
-    10
+    '../proto-json',
+    /globalThis\.Number\(object\.(totalRecords|total_records|totalBytes|total_bytes|int64Value|int64_value)\)/g,
+    6
   );
-  const withNormalizedTimestamps = replaceGenerated(
+  const withUnsignedVersions = replaceGenerated(
     withSafeIntegers,
-    / {2}const seconds = Math\.trunc\(date\.getTime\(\) \/ 1_000\);\r?\n {2}const nanos = \(date\.getTime\(\) % 1_000\) \* 1_000_000;/g,
-    [
-      '  const millis = date.getTime();',
-      '  const seconds = Math.floor(millis / 1_000);',
-      '  const nanos = (millis - seconds * 1_000) * 1_000_000;'
-    ].join('\n'),
-    1
+    /globalThis\.Number\(object\.(protocolVersion|protocol_version)\)/g,
+    'parseJsonInteger(object.$1, "uint64")',
+    4
   );
   const withOwnMapEntries = replaceGenerated(
-    withNormalizedTimestamps,
+    withUnsignedVersions,
     /^([ \t]*)(message\.(?:sessionOptions|errors)|obj\.(?:sessionOptions|errors)|acc)\[([\w.]+)\] = ([^\r\n]+);$/gm,
     '$1setMapEntry($2, $3, $4);',
     9
@@ -88,13 +90,13 @@ function setMapEntry<T>(map: Record<string, T>, key: string, value: T): void {
 `;
 }
 
-function fixJsonIntegers(source: string, fields: RegExp, count: number): string {
-  const checked = replaceGenerated(source, fields, 'longToNumber(object.$1)', count);
+function fixJsonIntegers(source: string, modulePath: string, fields: RegExp, count: number): string {
+  const checked = replaceGenerated(source, fields, 'parseJsonInteger(object.$1)', count);
 
   return replaceGenerated(
     checked,
-    /function longToNumber\(int64: \{ toString\(\): string \}\): number \{\r?\n {2}const num = globalThis\.Number\(int64\.toString\(\)\);/g,
-    'function longToNumber(int64: unknown): number {\n  const num = globalThis.Number(int64);',
+    /import \{ BinaryReader, BinaryWriter \} from "@bufbuild\/protobuf\/wire";/g,
+    '$&\nimport { parseJsonInteger } from "' + modulePath + '";',
     1
   );
 }

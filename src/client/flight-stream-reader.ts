@@ -48,7 +48,8 @@ class DefaultFlightStreamReader implements FlightStreamReader {
   constructor(
     source: AsyncIterable<FlightData>,
     onFinish: () => void,
-    abortSource: () => void
+    abortSource: () => void,
+    private readonly ensureActive: () => void
   ) {
     this.source = source;
     this.onFinish = onFinish;
@@ -335,6 +336,8 @@ class DefaultFlightStreamReader implements FlightStreamReader {
     if (this.cancelled) {
       throw createAbortError();
     }
+    // Prefetched metadata and decoded batches may outlive the transport call.
+    this.ensureActive();
   }
 
   private async openArrowReader(): Promise<RecordBatchReader> {
@@ -384,9 +387,10 @@ class DefaultFlightStreamReader implements FlightStreamReader {
 export async function createFlightStreamReader(
   source: AsyncIterable<FlightData>,
   onFinish: () => void,
-  abortSource: () => void = () => undefined
+  abortSource: () => void = () => undefined,
+  ensureActive: () => void = () => undefined
 ): Promise<FlightStreamReader> {
-  return new DefaultFlightStreamReader(source, onFinish, abortSource).open();
+  return new DefaultFlightStreamReader(source, onFinish, abortSource, ensureActive).open();
 }
 
 function isAbortError(error: unknown): boolean {

@@ -152,12 +152,16 @@ export async function* encodeFlightData(
       writerSchema = convertedSchema;
     }
 
-    if (!runtime.util.compareSchemas(writerSchema, batch.schema)) {
+    const usesBatchSchema = writerSchema === batch.schema;
+
+    if (!usesBatchSchema && (
+      !runtime.util.compareSchemas(writerSchema, batch.schema) ||
+      !matchingDecimals(writerSchema.fields, batch.schema.fields)
+    )) {
       throw new FlightProtocolError('All DoPut record batches must use the same schema');
     }
 
     const firstBatch = batchCount === 0;
-    const usesBatchSchema = writerSchema === batch.schema;
 
     if (firstBatch && !usesBatchSchema) {
       // Emit the supplied schema separately so Arrow can write each batch
@@ -186,6 +190,36 @@ export async function* encodeFlightData(
   }
 }
 
+// Arrow JS 21 compares Decimal constructors without checking their parameters.
+// Flight sends only the first schema, so a scale mismatch changes the value.
+function matchingDecimals(
+  left: readonly { type: arrow.DataType }[],
+  right: readonly { type: arrow.DataType }[]
+): boolean {
+  return left.every(({ type }, index) => {
+    const other = right[index];
+    return other !== undefined && matchingDecimalTypes(type, other.type);
+  });
+}
+
+function matchingDecimalTypes(left: arrow.DataType, right: arrow.DataType): boolean {
+  if (left === right) {
+    return true;
+  }
+  if (arrow.DataType.isDecimal(left)) {
+    return arrow.DataType.isDecimal(right)
+      && left.scale === right.scale
+      && left.precision === right.precision
+      && left.bitWidth === right.bitWidth;
+  }
+  if (arrow.DataType.isDictionary(left)) {
+    return arrow.DataType.isDictionary(right)
+      && matchingDecimalTypes(left.dictionary as arrow.DataType, right.dictionary as arrow.DataType);
+  }
+
+  return !left.children?.length || matchingDecimals(left.children, right.children);
+}
+
 function hasPrototype<T extends object>(value: unknown, prototype: T): value is T {
   return typeof value === 'object'
     && value !== null
@@ -196,6 +230,8 @@ export async function* decodeFlightData(
   source: AsyncIterable<FlightData>,
   onEvent: (event: FlightIpcEvent) => void | Promise<void>
 ): AsyncIterable<Uint8Array> {
+  let schemaSeen = false;
+
   for await (const message of source) {
     const ipcMessage = decodeFlightIpcMessage(message);
 
@@ -211,6 +247,13 @@ export async function* decodeFlightData(
       }
 
       continue;
+    }
+
+    if (ipcMessage.isSchema()) {
+      if (schemaSeen) {
+        throw new FlightProtocolError('The Flight response contains a second Arrow schema');
+      }
+      schemaSeen = true;
     }
 
     const appMetadata = message.appMetadata.byteLength === 0

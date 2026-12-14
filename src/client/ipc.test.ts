@@ -1,7 +1,10 @@
 import { describe, test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import {
+  Decimal,
+  makeData,
   Message,
+  RecordBatch,
   RecordBatchReader,
   Table,
   tableFromArrays,
@@ -14,6 +17,34 @@ import { pathDescriptor } from './types';
 import type { FlightData } from '../generated/Flight';
 
 describe('Flight IPC adapter', () => {
+  test('rejects incompatible decimal scales, precisions and widths before sending the batch', async () => {
+    const batch = (type: Decimal) => new RecordBatch({
+      price: makeData({ type, length: 1, data: new Uint32Array(type.bitWidth / 32) })
+    });
+    const first = batch(new Decimal(2, 10, 128));
+    const descriptor = encodeDescriptor(pathDescriptor('prices'));
+
+    for (const type of [new Decimal(3, 10, 128), new Decimal(2, 11, 128), new Decimal(2, 10, 256)]) {
+      const second = batch(type);
+
+      for (const source of [
+        [first, second],
+        [new RecordBatch({ item: first.data }), new RecordBatch({ item: second.data })]
+      ]) {
+        let sent = 0;
+
+        await assert.rejects(async () => {
+          for await (const message of encodeFlightData(descriptor, source)) {
+            if (Message.decode(message.dataHeader).isRecordBatch()) {
+              sent++;
+            }
+          }
+        }, FlightProtocolError);
+        assert.strictEqual(sent, 1);
+      }
+    }
+  });
+
   test('round-trips schema and batches through FlightData framing', async () => {
     const expected = tableFromArrays({ id: [1, 2], active: [true, false] });
     const messages: FlightData[] = [];

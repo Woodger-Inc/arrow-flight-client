@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { getEventListeners } from 'node:events';
+import { ClientError, Status } from 'nice-grpc';
 import { FlightClient } from './flight-client';
 
 describe('FlightClient', () => {
@@ -72,6 +73,45 @@ describe('FlightClient', () => {
   });
 
   describe('#listActions', () => {
+    for (const reason of ['abort', 'close', 'deadline']) {
+      test(`stops yielding buffered responses after ${reason}`, async () => {
+        const client = new FlightClient('localhost:1234');
+        const controller = new AbortController();
+        // Model responses already buffered by the transport when cancellation arrives.
+        client.raw.listActions = async function* () {
+          yield { type: 'first', description: '' };
+          yield { type: 'buffered', description: '' };
+        };
+        const iterator = client.listActions({
+          signal: controller.signal,
+          ...(reason === 'deadline' ? { deadline: new Date(Date.now() + 100) } : {})
+        })[Symbol.asyncIterator]();
+
+        try {
+          assert.strictEqual((await iterator.next()).value?.type, 'first');
+
+          if (reason === 'deadline') {
+            await new Promise<void>((resolve) => setTimeout(resolve, 150));
+            await assert.rejects(iterator.next(), (error: unknown) => (
+              error instanceof ClientError && error.code === Status.DEADLINE_EXCEEDED
+            ));
+          }
+          else {
+            if (reason === 'close') {
+              await client.close();
+            }
+            else {
+              controller.abort();
+            }
+            await assert.rejects(iterator.next(), { name: 'AbortError' });
+          }
+        }
+        finally {
+          await client.close();
+        }
+      });
+    }
+
     test('does not prepare resources before iteration', async () => {
       const client = new FlightClient('localhost:1234');
       const controller = new AbortController();

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Moved the [GitHub repository](https://github.com/Woodger-Inc/arrow-flight-client) to the Woodger-Inc organization.
+- Updated `oxlint` to 1.98.0 and refreshed the locked Node.js types and transitive dependencies.
 
 ### Fixed
 

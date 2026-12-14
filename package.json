@@ -59,8 +59,8 @@
     "fwa": "^2.1.4",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "^7.0.2001",
-    "protoc": "36.2.0",
-    "ts-proto": "2.23.11",
+    "protoc": "37.0.0",
+    "ts-proto": "2.25.0",
     "typescript": "7.0.2"
   },
   "allowScripts": {

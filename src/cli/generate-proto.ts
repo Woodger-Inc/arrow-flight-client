@@ -71,18 +71,8 @@ function fixFlight(source: string): string {
     'parseJsonInteger(object.$1, "uint64")',
     4
   );
-  const withNormalizedTimestamps = replaceGenerated(
-    withUnsignedVersions,
-    / {2}const seconds = Math\.trunc\(date\.getTime\(\) \/ 1_000\);\r?\n {2}const nanos = \(date\.getTime\(\) % 1_000\) \* 1_000_000;/g,
-    [
-      '  const millis = date.getTime();',
-      '  const seconds = Math.floor(millis / 1_000);',
-      '  const nanos = (millis - seconds * 1_000) * 1_000_000;'
-    ].join('\n'),
-    1
-  );
   const withOwnMapEntries = replaceGenerated(
-    withNormalizedTimestamps,
+    withUnsignedVersions,
     /^([ \t]*)(message\.(?:sessionOptions|errors)|obj\.(?:sessionOptions|errors)|acc)\[([\w.]+)\] = ([^\r\n]+);$/gm,
     '$1setMapEntry($2, $3, $4);',
     9

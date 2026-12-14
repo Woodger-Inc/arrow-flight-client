@@ -172,7 +172,7 @@ npm run cli -- generate proto
 npm run build
 ```
 
-The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`. It applies the project's integer, timestamp, and map fixes to the generated codecs.
+The generation command uses the compiled repository CLI, the pinned project-local `ts-proto` generator and `protoc` compiler, and does not resolve a system compiler from `PATH`. It patches the generated codecs to validate ProtoJSON integers and preserve special map keys.
 
 Tests run against compiled JavaScript, so run `npm run build` before `npm test` after changing TypeScript sources. Package publication invokes the build through `prepack`.
 

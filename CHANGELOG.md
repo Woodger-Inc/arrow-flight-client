@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Moved the [GitHub repository](https://github.com/Woodger-Inc/arrow-flight-client) to the Woodger-Inc organization.
 - Updated `oxlint` to 1.98.0 and refreshed the locked Node.js types and transitive dependencies.
+- Regenerated the Flight bindings with `protoc` 37.0.0 and `ts-proto` 2.25.0. The generator now handles pre-epoch timestamps without a local patch.
 
 ### Fixed
 

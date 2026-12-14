@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.0.20] - 2026-12-14
+
 ### Changed
 
 - Moved the [GitHub repository](https://github.com/Woodger-Inc/arrow-flight-client) to the Woodger-Inc organization.
@@ -243,7 +245,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added Arrow table upload and download examples.
 - Added initial unit and mock integration tests.
 
-[Unreleased]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.19...HEAD
+[Unreleased]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.20...HEAD
+[0.0.20]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.19...0.0.20
 [0.0.19]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.18...0.0.19
 [0.0.18]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.17...0.0.18
 [0.0.17]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.16...0.0.17

@@ -6,6 +6,7 @@
 
 /* eslint-disable */
 import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { parseJsonInteger } from "../proto-json";
 import type { CallContext, CallOptions } from "nice-grpc-common";
 import { Timestamp } from "./google/protobuf/timestamp";
 
@@ -732,9 +733,9 @@ export const HandshakeRequest: MessageFns<HandshakeRequest> = {
   fromJSON(object: any): HandshakeRequest {
     return {
       protocolVersion: isSet(object.protocolVersion)
-        ? longToNumber(object.protocolVersion)
+        ? parseJsonInteger(object.protocolVersion, "uint64")
         : isSet(object.protocol_version)
-        ? longToNumber(object.protocol_version)
+        ? parseJsonInteger(object.protocol_version, "uint64")
         : 0,
       payload: isSet(object.payload) ? Buffer.from(bytesFromBase64(object.payload)) : Buffer.alloc(0),
     };
@@ -821,9 +822,9 @@ export const HandshakeResponse: MessageFns<HandshakeResponse> = {
   fromJSON(object: any): HandshakeResponse {
     return {
       protocolVersion: isSet(object.protocolVersion)
-        ? longToNumber(object.protocolVersion)
+        ? parseJsonInteger(object.protocolVersion, "uint64")
         : isSet(object.protocol_version)
-        ? longToNumber(object.protocol_version)
+        ? parseJsonInteger(object.protocol_version, "uint64")
         : 0,
       payload: isSet(object.payload) ? Buffer.from(bytesFromBase64(object.payload)) : Buffer.alloc(0),
     };
@@ -1591,14 +1592,14 @@ export const FlightInfo: MessageFns<FlightInfo> = {
         ? object.endpoint.map((e: any) => FlightEndpoint.fromJSON(e))
         : [],
       totalRecords: isSet(object.totalRecords)
-        ? longToNumber(object.totalRecords)
+        ? parseJsonInteger(object.totalRecords)
         : isSet(object.total_records)
-        ? longToNumber(object.total_records)
+        ? parseJsonInteger(object.total_records)
         : 0,
       totalBytes: isSet(object.totalBytes)
-        ? longToNumber(object.totalBytes)
+        ? parseJsonInteger(object.totalBytes)
         : isSet(object.total_bytes)
-        ? longToNumber(object.total_bytes)
+        ? parseJsonInteger(object.total_bytes)
         : 0,
       ordered: isSet(object.ordered) ? globalThis.Boolean(object.ordered) : false,
       appMetadata: isSet(object.appMetadata)
@@ -2569,9 +2570,9 @@ export const SessionOptionValue: MessageFns<SessionOptionValue> = {
         ? globalThis.Boolean(object.bool_value)
         : undefined,
       int64Value: isSet(object.int64Value)
-        ? longToNumber(object.int64Value)
+        ? parseJsonInteger(object.int64Value)
         : isSet(object.int64_value)
-        ? longToNumber(object.int64_value)
+        ? parseJsonInteger(object.int64_value)
         : undefined,
       doubleValue: isSet(object.doubleValue)
         ? globalThis.Number(object.doubleValue)
@@ -3982,8 +3983,8 @@ function fromJsonTimestamp(o: any): Date {
   }
 }
 
-function longToNumber(int64: unknown): number {
-  const num = globalThis.Number(int64);
+function longToNumber(int64: { toString(): string }): number {
+  const num = globalThis.Number(int64.toString());
   if (num > globalThis.Number.MAX_SAFE_INTEGER) {
     throw new globalThis.Error("Value is larger than Number.MAX_SAFE_INTEGER");
   }

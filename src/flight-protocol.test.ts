@@ -86,6 +86,25 @@ describe('Flight protocol facade', () => {
     assert.throws(() => FlightInfo.fromJSON({ total_bytes: '-9007199254740993' }), /SAFE_INTEGER/);
   });
 
+  test('validates integer syntax and signedness in protobuf JSON', () => {
+    const { FlightInfo, HandshakeRequest, HandshakeResponse, SessionOptionValue } = flightProtocol;
+
+    for (const value of [1.5, '1.5', 'abc', '', ' ', '0x10', true, [], NaN, '1e-400', '9007199254740990.9']) {
+      assert.throws(() => FlightInfo.fromJSON({ totalRecords: value }));
+      assert.throws(() => SessionOptionValue.fromJSON({ int64_value: value }));
+      assert.throws(() => Timestamp.fromJSON({ seconds: value }));
+    }
+
+    assert.throws(() => HandshakeRequest.fromJSON({ protocol_version: '-1' }));
+    assert.throws(() => HandshakeResponse.fromJSON({ protocolVersion: -1 }));
+    assert.throws(() => Timestamp.fromJSON({ nanos: -1 }));
+    assert.throws(() => Timestamp.fromJSON({ nanos: '1000000000' }));
+    assert.strictEqual(FlightInfo.fromJSON({ total_records: '-1' }).totalRecords, -1);
+    assert.strictEqual(FlightInfo.fromJSON({ totalBytes: '1.25e2' }).totalBytes, 125);
+    assert.strictEqual(SessionOptionValue.fromJSON({ int64Value: '10e-1' }).int64Value, 1);
+    assert.strictEqual(HandshakeRequest.fromJSON({ protocolVersion: '1.0' }).protocolVersion, 1);
+  });
+
   test('encodes pre-epoch dates with non-negative timestamp nanos', () => {
     const { FlightEndpoint } = flightProtocol;
     const endpoint = FlightEndpoint.create({ expirationTime: new Date(-1) });

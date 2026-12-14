@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Prevented silent changes to decimal values by rejecting `DoPut` batches with incompatible scale, precision or bit width, including nested fields.
 - Rejected a second Arrow schema in a `DoGet` stream with `FlightProtocolError`.
 - Stopped delivering buffered responses after cancellation, client closure or deadline expiry.
+- Rejected invalid ProtoJSON integers, negative handshake versions and out-of-range timestamp nanoseconds.
 
 ## [0.0.19] - 2026-12-03
 

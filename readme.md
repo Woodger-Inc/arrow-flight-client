@@ -186,7 +186,7 @@ npm run build
 PYTHON="$PYARROW_VENV/bin/python" npm run cli -- test pyarrow
 ```
 
-The Flight protocol source is [`contracts/Flight.proto`](./contracts/Flight.proto). [`src/generated/Flight.ts`](https://github.com/woodger/arrow-flight-client/blob/0.0.19/src/generated/Flight.ts) is generated code and must not be edited manually. Release history is maintained in the [changelog](./CHANGELOG.md).
+The Flight protocol source is [`contracts/Flight.proto`](./contracts/Flight.proto). [`src/generated/Flight.ts`](https://github.com/Woodger-Inc/arrow-flight-client/blob/0.0.19/src/generated/Flight.ts) is generated code and must not be edited manually. Release history is maintained in the [changelog](./CHANGELOG.md).
 
 ## Disclaimer
 

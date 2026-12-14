@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Moved the [GitHub repository](https://github.com/Woodger-Inc/arrow-flight-client) to the Woodger-Inc organization.
+
 ## [0.0.19] - 2026-12-03
 
 ### Changed
@@ -230,19 +234,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Added Arrow table upload and download examples.
 - Added initial unit and mock integration tests.
 
-[Unreleased]: https://github.com/woodger/arrow-flight-client/compare/0.0.19...HEAD
-[0.0.19]: https://github.com/woodger/arrow-flight-client/compare/0.0.18...0.0.19
-[0.0.18]: https://github.com/woodger/arrow-flight-client/compare/0.0.17...0.0.18
-[0.0.17]: https://github.com/woodger/arrow-flight-client/compare/0.0.16...0.0.17
-[0.0.16]: https://github.com/woodger/arrow-flight-client/compare/0.0.15...0.0.16
-[0.0.15]: https://github.com/woodger/arrow-flight-client/compare/0.0.14...0.0.15
-[0.0.14]: https://github.com/woodger/arrow-flight-client/compare/0.0.13...0.0.14
-[0.0.13]: https://github.com/woodger/arrow-flight-client/compare/0.0.12...0.0.13
-[0.0.12]: https://github.com/woodger/arrow-flight-client/compare/0.0.11...0.0.12
-[0.0.11]: https://github.com/woodger/arrow-flight-client/compare/f14c512751f452f21903c7896e024282df9b6ab7...0.0.11
-[0.0.10]: https://github.com/woodger/arrow-flight-client/compare/0.0.9...f14c512751f452f21903c7896e024282df9b6ab7
-[0.0.9]: https://github.com/woodger/arrow-flight-client/compare/0.0.8...0.0.9
-[0.0.8]: https://github.com/woodger/arrow-flight-client/compare/0.0.7...0.0.8
-[0.0.7]: https://github.com/woodger/arrow-flight-client/compare/70c990a8066f504a590204416e4cc580c1ca6c15...0.0.7
-[0.0.6]: https://github.com/woodger/arrow-flight-client/compare/8e5e3c2747716b92adaa4a49d0d789923b9557c7...70c990a8066f504a590204416e4cc580c1ca6c15
-[0.0.5]: https://github.com/woodger/arrow-flight-client/tree/8e5e3c2747716b92adaa4a49d0d789923b9557c7
+[Unreleased]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.19...HEAD
+[0.0.19]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.18...0.0.19
+[0.0.18]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.17...0.0.18
+[0.0.17]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.16...0.0.17
+[0.0.16]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.15...0.0.16
+[0.0.15]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.14...0.0.15
+[0.0.14]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.13...0.0.14
+[0.0.13]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.12...0.0.13
+[0.0.12]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.11...0.0.12
+[0.0.11]: https://github.com/Woodger-Inc/arrow-flight-client/compare/f14c512751f452f21903c7896e024282df9b6ab7...0.0.11
+[0.0.10]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.9...f14c512751f452f21903c7896e024282df9b6ab7
+[0.0.9]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.8...0.0.9
+[0.0.8]: https://github.com/Woodger-Inc/arrow-flight-client/compare/0.0.7...0.0.8
+[0.0.7]: https://github.com/Woodger-Inc/arrow-flight-client/compare/70c990a8066f504a590204416e4cc580c1ca6c15...0.0.7
+[0.0.6]: https://github.com/Woodger-Inc/arrow-flight-client/compare/8e5e3c2747716b92adaa4a49d0d789923b9557c7...70c990a8066f504a590204416e4cc580c1ca6c15
+[0.0.5]: https://github.com/Woodger-Inc/arrow-flight-client/tree/8e5e3c2747716b92adaa4a49d0d789923b9557c7

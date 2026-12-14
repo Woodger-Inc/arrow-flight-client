@@ -743,6 +743,33 @@ describe('Flight client integration', () => {
     }
   });
 
+  test('discards prefetched download metadata after cancellation', async () => {
+    const server = createServer();
+    server.add(FlightServiceDefinition, createFlightService({
+      async *doGet() {
+        yield { appMetadata: Buffer.from('first') };
+        yield { appMetadata: Buffer.from('buffered') };
+        yield* encodeFlightData(encodeDescriptor(pathDescriptor('example')), tableFromArrays({ id: [1] }));
+      }
+    }));
+    const port = await server.listen('127.0.0.1:0');
+    const client = new FlightClient(`127.0.0.1:${port}`);
+    const controller = new AbortController();
+
+    try {
+      const reader = await client.doGet(Buffer.from('ticket'), { signal: controller.signal });
+      const iterator = reader[Symbol.asyncIterator]();
+      const first = await iterator.next();
+      assert.strictEqual(Buffer.from(first.value?.appMetadata ?? []).toString(), 'first');
+      controller.abort();
+      await assert.rejects(iterator.next(), { name: 'AbortError' });
+    }
+    finally {
+      await client.close();
+      await server.shutdown();
+    }
+  });
+
   test('releases caller cancellation for a download closed before iteration', async () => {
     const table = tableFromArrays({ id: [1] });
     let markCancelled: () => void = () => undefined;

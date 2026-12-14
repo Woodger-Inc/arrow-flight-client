@@ -208,7 +208,8 @@ export class FlightClient {
           call.normalizeError
         ),
         call.dispose,
-        call.cancel
+        call.cancel,
+        call.ensureActive
       );
     }
     catch (error) {
@@ -614,7 +615,10 @@ function normalizeStreamErrors<T>(
       ensureActive();
 
       try {
-        yield* source;
+        for await (const value of source) {
+          ensureActive();
+          yield value;
+        }
       }
       catch (error) {
         throw normalizeError(error);
